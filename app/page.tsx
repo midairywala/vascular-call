@@ -229,7 +229,7 @@ export default function Home() {
       <section className="edSection">
         <article className={`edCard ${edCall?.status ?? "unknown"}`}>
           <div className="edBadge" aria-label="Emergency department"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1-7a5 5 0 0 0-10 0l-1 7Z"/><path d="M4 20h16M12 3v2M5 7l1.5 1.5M19 7l-1.5 1.5"/></svg></div>
-          <div className="edCopy"><div className="cardLabel">SOUTHFIELD / NOVI ER COVERAGE</div><h2>{!edCall ? "Checking schedule…" : edCall.status === "yes" ? "Comprehensive Vascular Care is on call for the ER" : edCall.status === "no" ? "Vascular Associates of Michigan is on call for the ER" : "ED call unavailable"}</h2><p>{edCall?.physician ? `${edCall.physician} is listed on the Lightning Bolt schedule.` : "The public schedule could not be confirmed right now."}</p></div>
+          <div className="edCopy"><div className="cardLabel">SOUTHFIELD / NOVI ER COVERAGE</div><h2>{!edCall ? "Checking schedule…" : edCall.status === "yes" ? "Comprehensive Vascular Care is on call for the ER" : edCall.status === "no" ? "Vascular Associates of Michigan is on call for the ER" : "ED call unavailable"}</h2><p>{!edCall ? "The public schedule is being checked." : edCall.status === "yes" ? "Drs. Oppat, Reddy, and Maringo Group" : edCall.status === "no" ? "Drs. Iljas, Patel, and Bazzi Group" : "The public schedule could not be confirmed right now."}</p></div>
           <div className="edMeta"><span className="autoSync"><i /> Auto-updated</span><a href="https://lblite.lightning-bolt.com/public/a9f987ad-cf59-4b9f-872d-5183f30c31b2?browserTz=America%2FDetroit" target="_blank" rel="noreferrer">View source schedule ↗</a></div>
         </article>
       </section>
