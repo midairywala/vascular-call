@@ -9,6 +9,7 @@ type Change = Assignment & { previousName: string | null };
 type Person = { name: string; phone: string | null };
 type People = Record<Role, Person[]>;
 type EdCall = { status: "yes" | "no" | "unknown"; physician: string | null; date: string | null; checkedAt: string };
+type LiveCoverage = { attending: string | null; pe: string | null; nextPe: string | null; checkedAt: string };
 
 const defaultPeople: People = {
   resident: [
@@ -72,6 +73,7 @@ export default function Home() {
   const [adminPin, setAdminPin] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [edCall, setEdCall] = useState<EdCall | null>(null);
+  const [liveCoverage, setLiveCoverage] = useState<LiveCoverage | null>(null);
 
   const load = useCallback(async (quiet = false) => {
     try {
@@ -83,6 +85,8 @@ export default function Home() {
       if (data.people) { setPeople(data.people); setDraftPeople(data.people); }
       const edResponse = await fetch("/api/ed-call", { cache: "no-store" });
       if (edResponse.ok) setEdCall(await edResponse.json() as EdCall);
+      const coverageResponse = await fetch("/api/live-coverage", { cache: "no-store" });
+      if (coverageResponse.ok) setLiveCoverage(await coverageResponse.json() as LiveCoverage);
       const newest = data.changes[0];
       if (quiet && newest && lastSeenId && newest.id > lastSeenId) {
         setMessage(`${newest.changedBy} changed the on-call ${roleLabel(newest.role).toLowerCase()} to ${newest.name}.`);
@@ -182,8 +186,8 @@ export default function Home() {
   }
 
   const selectablePeople = choicesFor(role);
-  const peCoverage = peCoverageFor();
-  const nextPeCoverage = peCoverageFor(1);
+  const peCoverage = liveCoverage?.pe ?? peCoverageFor();
+  const nextPeCoverage = liveCoverage?.nextPe ?? peCoverageFor(1);
 
   return (
     <main>
@@ -205,15 +209,16 @@ export default function Home() {
       <section className="cards" aria-busy={loading}>
         {(["resident", "attending"] as Role[]).map((itemRole) => {
           const item = byRole[itemRole];
+          const displayName = itemRole === "attending" ? liveCoverage?.attending ?? item?.name : item?.name;
           const phone = people[itemRole].find(person => person.name === item?.name)?.phone;
           return <article className={`callCard ${itemRole}`} key={itemRole}>
             <div className="cardLabel"><span className="roleIcon">{itemRole === "resident" ? "R" : "A"}</span> ON-CALL {roleLabel(itemRole).toUpperCase()}</div>
-            <h2>{loading ? "Loading…" : item?.name ?? "Not assigned"}</h2>
+            <h2>{loading ? "Loading…" : displayName ?? "Not assigned"}</h2>
             <p className="status"><span /> On call now</p>
             {itemRole === "resident" && phone && <a className="callResident" href={`tel:${phone.replace(/\D/g, "")}`} aria-label={`Call ${item?.name} at ${phone}`}><span>☎</span> Call resident <small>{phone}</small></a>}
             <div className="cardFooter">
-              <span>{item ? `Updated ${new Date(item.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "Needs assignment"}</span>
-              <button onClick={() => openUpdate(itemRole)}>Change</button>
+              <span>{itemRole === "attending" && liveCoverage?.attending ? "Live from Lightning Bolt" : item ? `Updated ${new Date(item.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "Needs assignment"}</span>
+              {itemRole === "attending" ? <a href="https://lblite.lightning-bolt.com/public/5b6aa66a-9d99-41f1-a601-0abaee2d29b4?browserTz=America%2FDetroit" target="_blank" rel="noreferrer">View schedule ↗</a> : <button onClick={() => openUpdate(itemRole)}>Change</button>}
             </div>
           </article>;
         })}
@@ -222,7 +227,7 @@ export default function Home() {
       <section className="peSection">
         <article className="peCard">
           <div className="peIdentity"><span className="peIcon" aria-hidden="true"><svg viewBox="0 0 64 64"><path className="lungOutline" d="M30 21c-4-7-10-9-15-4C8 23 6 38 10 50c1 4 4 6 8 5l7-2c4-1 5-4 5-8V21Z"/><path className="lungOutline" d="M34 21c4-7 10-9 15-4 7 6 9 21 5 33-1 4-4 6-8 5l-7-2c-4-1-5-4-5-8V21Z"/><path className="airway" d="M32 8v14M32 21c-5 2-8 5-10 9m10-9c5 2 8 5 10 9M22 29l-6 2m7 3-6 4m6 2-5 5m23-16 7 2m-7 3 6 4m-6 2 5 5"/></svg></span><div><div className="cardLabel">PULMONARY EMBOLISM COVERAGE</div><h2>{peCoverage}</h2><p className="status"><span /> On call this month</p></div></div>
-          <div className="peAction"><small>Next month: {nextPeCoverage}</small></div>
+          <div className="peAction"><span className="autoSync"><i /> Live schedule</span><small>Next month: {nextPeCoverage}</small></div>
         </article>
       </section>
 
