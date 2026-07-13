@@ -19,12 +19,12 @@ const defaultPeople: People = {
   attending: [{ name: "William Oppat", phone: null }, { name: "Pritham Reddy", phone: null }, { name: "Alison Maringo", phone: null }],
 };
 
-function currentPeCoverage() {
+function peCoverageFor(monthOffset = 0) {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Detroit", year: "numeric", month: "numeric" }).formatToParts(new Date());
   const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
   const monthIndex = Number(values.year) * 12 + Number(values.month) - (2026 * 12 + 7);
   const rotation = ["Interventional Radiology", "Vascular Surgery", "Interventional Cardiology"];
-  return rotation[((monthIndex % 3) + 3) % 3];
+  return rotation[(((monthIndex + monthOffset) % 3) + 3) % 3];
 }
 
 const roleLabel = (role: CoverageRole) => role === "resident" ? "Resident" : role === "attending" ? "Attending" : "PE Call";
@@ -182,7 +182,8 @@ export default function Home() {
   }
 
   const selectablePeople = choicesFor(role);
-  const peCoverage = currentPeCoverage();
+  const peCoverage = peCoverageFor();
+  const nextPeCoverage = peCoverageFor(1);
 
   return (
     <main>
@@ -220,15 +221,15 @@ export default function Home() {
 
       <section className="peSection">
         <article className="peCard">
-          <div className="peIdentity"><span className="peIcon" aria-hidden="true">PE</span><div><div className="cardLabel">PULMONARY EMBOLISM COVERAGE</div><h2>{peCoverage}</h2><p className="status"><span /> On call this month</p></div></div>
-          <div className="peAction"><span className="autoSync"><i /> Monthly rotation</span><small>IR → VS → IC</small></div>
+          <div className="peIdentity"><span className="peIcon" aria-hidden="true"><svg viewBox="0 0 64 64"><path className="lungOutline" d="M30 21c-4-7-10-9-15-4C8 23 6 38 10 50c1 4 4 6 8 5l7-2c4-1 5-4 5-8V21Z"/><path className="lungOutline" d="M34 21c4-7 10-9 15-4 7 6 9 21 5 33-1 4-4 6-8 5l-7-2c-4-1-5-4-5-8V21Z"/><path className="airway" d="M32 8v14M32 21c-5 2-8 5-10 9m10-9c5 2 8 5 10 9M22 29l-6 2m7 3-6 4m6 2-5 5m23-16 7 2m-7 3 6 4m-6 2 5 5"/></svg></span><div><div className="cardLabel">PULMONARY EMBOLISM COVERAGE</div><h2>{peCoverage}</h2><p className="status"><span /> On call this month</p></div></div>
+          <div className="peAction"><small>Next month: {nextPeCoverage}</small></div>
         </article>
       </section>
 
       <section className="edSection">
         <article className={`edCard ${edCall?.status ?? "unknown"}`}>
-          <div className="edBadge">ED</div>
-          <div className="edCopy"><div className="cardLabel">SOUTHFIELD / NOVI ER COVERAGE</div><h2>{!edCall ? "Checking schedule…" : edCall.status === "yes" ? "YES — We are on ED call" : edCall.status === "no" ? "NO — We are not on ED call" : "ED call unavailable"}</h2><p>{edCall?.physician ? `${edCall.physician} is listed on the Lightning Bolt schedule.` : "The public schedule could not be confirmed right now."}</p></div>
+          <div className="edBadge" aria-label="Emergency department"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1-7a5 5 0 0 0-10 0l-1 7Z"/><path d="M4 20h16M12 3v2M5 7l1.5 1.5M19 7l-1.5 1.5"/></svg></div>
+          <div className="edCopy"><div className="cardLabel">SOUTHFIELD / NOVI ER COVERAGE</div><h2>{!edCall ? "Checking schedule…" : edCall.status === "yes" ? "Comprehensive Vascular Care is on call for the ER" : edCall.status === "no" ? "Vascular Associates of Michigan is on call for the ER" : "ED call unavailable"}</h2><p>{edCall?.physician ? `${edCall.physician} is listed on the Lightning Bolt schedule.` : "The public schedule could not be confirmed right now."}</p></div>
           <div className="edMeta"><span className="autoSync"><i /> Auto-updated</span><a href="https://lblite.lightning-bolt.com/public/a9f987ad-cf59-4b9f-872d-5183f30c31b2?browserTz=America%2FDetroit" target="_blank" rel="noreferrer">View source schedule ↗</a></div>
         </article>
       </section>
