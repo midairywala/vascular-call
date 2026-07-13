@@ -226,7 +226,7 @@ export default function Home() {
 
       <section className="peSection">
         <article className="peCard">
-          <div className="peIdentity"><span className="peIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 12V4a2 2 0 0 0-2-2M15 12V4a2 2 0 0 1 2-2M12 2v10M9 12l-3.3 1.4a4.3 4.3 0 0 0-2.5 2.6C2.3 18.6 3.9 20 6.1 20c1.6 0 2.9-1.3 2.9-3v-5ZM15 12l3.3 1.4a4.3 4.3 0 0 1 2.5 2.6c.9 2.6-.7 4-2.9 4-1.6 0-2.9-1.3-2.9-3v-5Z"/></svg></span><div><div className="cardLabel">PULMONARY EMBOLISM COVERAGE</div><h2>{peCoverage}</h2><p className="status"><span /> On call this month</p></div></div>
+          <div className="peIdentity"><span className="peIcon" aria-hidden="true"><svg viewBox="0 0 64 64"><path className="lungOutline" d="M30 22c-5-8-12-10-17-4C6 25 6 40 10 51c1 4 5 6 9 5l7-2c3-1 4-4 4-8V22Z"/><path className="lungOutline" d="M34 22c5-8 12-10 17-4 7 7 7 22 3 33-1 4-5 6-9 5l-7-2c-3-1-4-4-4-8V22Z"/><path className="airway" d="M32 8v14M32 22c-6 2-9 6-11 10m11-10c6 2 9 6 11 10M22 31l-6 2m7 3-6 4m6 2-5 5m23-16 7 2m-7 3 6 4m-6 2 5 5"/></svg></span><div><div className="cardLabel">PULMONARY EMBOLISM COVERAGE</div><h2>{peCoverage}</h2><p className="status"><span /> On call this month</p></div></div>
           <div className="peAction"><span className="autoSync"><i /> Live schedule</span><small>Next month: {nextPeCoverage}</small></div>
         </article>
       </section>
