@@ -188,7 +188,7 @@ export default function Home() {
     <main>
       <header className="topbar">
         <a className="brand" href="#top" aria-label="Vascular Call home">
-          <span className="brandMark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 9h5l2.5 11L16 5l3 14 2-7 1.5 5H27" /></svg></span><span>Vascular Call</span>
+          <span className="brandMark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6.5 16H11l2 6.5 3-13.5 3 10.5 2-5 1.5 1.5h3" /></svg></span><span>Vascular Call</span>
         </a>
         <div className="live"><span /> Live schedule</div>
       </header>
