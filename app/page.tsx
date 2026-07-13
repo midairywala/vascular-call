@@ -90,9 +90,6 @@ export default function Home() {
       const newest = data.changes[0];
       if (quiet && newest && lastSeenId && newest.id > lastSeenId) {
         setMessage(`${newest.changedBy} changed the on-call ${roleLabel(newest.role).toLowerCase()} to ${newest.name}.`);
-        if (Notification.permission === "granted") {
-          new Notification("Vascular call schedule updated", { body: `${roleLabel(newest.role)}: ${newest.name}` });
-        }
       }
       if (newest) setLastSeenId(newest.id);
     } catch {
@@ -166,12 +163,6 @@ export default function Home() {
     } finally { setAdminPin(""); setSaving(false); }
   }
 
-  async function enableAlerts() {
-    if (!("Notification" in window)) return setMessage("Alerts are not supported on this device.");
-    const result = await Notification.requestPermission();
-    setMessage(result === "granted" ? "Change alerts are on for this device." : "Alerts were not enabled. The board will still update automatically.");
-  }
-
   function updateDraftPerson(itemRole: Role, index: number, field: keyof Person, value: string) {
     const formatted = field === "phone" ? value.replace(/\D/g, "").slice(0, 10).replace(/^(\d{3})(\d)/, "$1-$2").replace(/^(\d{3}-\d{3})(\d)/, "$1-$2") : value;
     setDraftPeople(current => ({ ...current, [itemRole]: current[itemRole].map((person, personIndex) => personIndex === index ? { ...person, [field]: formatted } : person) }));
@@ -241,7 +232,6 @@ export default function Home() {
 
       <section className="actions">
         <button className="primary" onClick={() => openUpdate("resident")}><span>↻</span> Update who’s on call</button>
-        <button className="secondary" onClick={enableAlerts}>◌ Get change alerts</button>
         <button className="textAction" onClick={() => { setAdminPin(""); setDraftPeople(people); setRosterOpen(true); }}>Manage internal rosters</button>
         <p>No account needed · Updates appear automatically</p>
       </section>

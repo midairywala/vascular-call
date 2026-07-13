@@ -27,7 +27,7 @@ main { min-height:100vh; }
 .callCard h2 { margin:25px 0 11px; font-size:26px; line-height:1.15; font-weight:700; letter-spacing:-.55px; }
 .status { display:flex; align-items:center; gap:10px; color:#65726e; font-size:14px; }
 .status span { width:7px; height:7px; box-shadow:none; }
-.callResident { width:fit-content; margin-top:18px; padding:9px 12px; display:flex; gap:8px; align-items:center; border:1px solid #fecdd3; border-radius:10px; color:var(--red-dark); background:var(--red-pale); text-decoration:none; font-size:12px; font-weight:800; transition:transform .15s,box-shadow .15s,background .15s; }.callResident:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(180,35,50,.1);background:#ffe4e6}.callResident small{color:#a35a63;font-size:10px;font-weight:700}
+.callResident { width:fit-content; margin:18px 0 20px; padding:9px 12px; display:flex; gap:8px; align-items:center; border:1px solid #fecdd3; border-radius:10px; color:var(--red-dark); background:var(--red-pale); text-decoration:none; font-size:12px; font-weight:800; transition:transform .15s,box-shadow .15s,background .15s; }.callResident:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(180,35,50,.1);background:#ffe4e6}.callResident small{color:#a35a63;font-size:10px;font-weight:700}
 .cardFooter { margin:auto -30px 0; padding:15px 30px; border-top:1px solid #f0f0f1; display:flex; justify-content:space-between; align-items:center; background:#fcfcfc; font-size:12px; color:#85858d; }
 .cardFooter button,.cardFooter a { color:var(--red); border:0; background:transparent; font-size:12px; font-weight:800; padding:6px 0 6px 15px; text-decoration:none; }.cardFooter a:hover{text-decoration:underline}
 .peSection { max-width:920px; margin:16px auto 0; padding:0 20px; }
@@ -43,7 +43,6 @@ main { min-height:100vh; }
 .primary { color:white; border:1px solid var(--red); background:var(--red); box-shadow:0 7px 20px rgba(180,35,50,.18); }
 .primary:hover { background:var(--red-dark); }
 .primary span { margin-right:8px; font-size:20px; }
-.secondary { color:var(--ink); border:1px solid #d4d4d8; background:white; }
 .textAction { display:block; min-height:auto!important; margin:17px auto 0!important; padding:4px!important; color:#66736f; border:0; border-radius:0!important; background:transparent; text-decoration:underline; font-size:12px; }
 .actions p { color:#89928f; font-size:12px; margin:16px 0 0; }
 .history { max-width:920px; margin:0 auto 70px; padding:0 20px; }
