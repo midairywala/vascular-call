@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     await ensureTables(sql);
     const body = await request.json() as { role?: string; name?: string };
     const role = body.role?.trim(), name = body.name?.trim();
-    if (!role || !["resident", "attending"].includes(role) || !name) return Response.json({ error: "A valid role and name are required." }, { status: 400 });
+    if (role !== "resident" || !name) return Response.json({ error: "Only the resident on-call assignment can be updated here." }, { status: 400 });
     const [person] = await sql`SELECT name FROM call_people WHERE role = ${role} AND name = ${name}`;
     if (!person) return Response.json({ error: "That person is not on the current roster." }, { status: 400 });
     const [previous] = await sql`SELECT name FROM call_changes WHERE role = ${role} ORDER BY id DESC LIMIT 1`;

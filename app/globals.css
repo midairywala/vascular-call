@@ -63,9 +63,6 @@ footer { padding:24px 20px; text-align:center; color:#8a9390; border-top:1px sol
 .modalIcon { width:42px; height:42px; display:grid; place-items:center; border-radius:11px; color:white; background:var(--red); font-size:21px; }
 .modal h2 { margin:18px 0 7px; font-size:27px; line-height:1.15; font-weight:400; letter-spacing:-.6px; }
 .modal>p { color:var(--muted); margin:0 0 22px; font-size:14px; }
-.roleTabs { display:grid; grid-template-columns:repeat(2,1fr); padding:4px; border-radius:10px; background:#f0f3f1; margin-bottom:20px; }
-.roleTabs button { border:0; background:transparent; border-radius:8px; padding:10px; color:#6b7773; font-weight:700; }
-.roleTabs button.active { background:white; color:var(--red); box-shadow:0 2px 8px rgba(0,0,0,.08); }
 .modal label { display:grid; gap:8px; color:#43514c; font-size:13px; font-weight:800; }
 .modal input { width:100%; padding:14px; color:var(--ink); border:1px solid #d4d4d8; border-radius:11px; background:white; outline:none; transition:border-color .18s,box-shadow .18s,background .18s; }
 .modal input:focus { border-color:#df8a94; box-shadow:0 0 0 4px rgba(180,35,50,.09); }
@@ -100,7 +97,7 @@ footer { padding:24px 20px; text-align:center; color:#8a9390; border-top:1px sol
 .confirm:disabled,.checkin:disabled { opacity:.55; }
 @media (max-width:700px) {
   .topbar { height:64px; padding:0 18px; }.hero { padding:43px 18px 28px; }.hero h1{letter-spacing:-1.5px}
-  .cards { grid-template-columns:1fr; gap:14px; padding:0 14px; }.callCard{min-height:224px;padding:25px 27px 0}.callCard:hover{transform:none}.callCard h2{margin-top:22px}.cardFooter{margin:auto -27px 0;padding:14px 27px}.peSection,.edSection{padding:0 14px;margin-top:14px}.peCard{align-items:flex-start;flex-direction:column;padding:22px}.peCard:hover,.edCard:hover{transform:none}.peIcon,.edBadge{width:46px;height:46px}.peIcon svg{width:35px;height:35px}.peAction{width:100%;justify-items:stretch}.peAction button{width:100%}.peAction>span{text-align:left}.edCard{grid-template-columns:46px 1fr;padding:21px}.edMeta{grid-column:2;justify-items:start}.roleTabs button{padding:9px 5px;font-size:11px}
+  .cards { grid-template-columns:1fr; gap:14px; padding:0 14px; }.callCard{min-height:224px;padding:25px 27px 0}.callCard:hover{transform:none}.callCard h2{margin-top:22px}.cardFooter{margin:auto -27px 0;padding:14px 27px}.peSection,.edSection{padding:0 14px;margin-top:14px}.peCard{align-items:flex-start;flex-direction:column;padding:22px}.peCard:hover,.edCard:hover{transform:none}.peIcon,.edBadge{width:46px;height:46px}.peIcon svg{width:35px;height:35px}.peAction{width:100%;justify-items:stretch}.peAction button{width:100%}.peAction>span{text-align:left}.edCard{grid-template-columns:46px 1fr;padding:21px}.edMeta{grid-column:2;justify-items:start}
   .actions { padding:22px 14px 47px; }.actions button { display:block; width:100%; margin:9px 0; }
   .history{padding:0 14px}.history li{grid-template-columns:9px 1fr}.history time{grid-column:2}.modal{padding:26px 22px}.pinBoxes{gap:6px}.modal .pinBoxes input{height:48px}
 }

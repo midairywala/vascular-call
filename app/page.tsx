@@ -63,7 +63,7 @@ export default function Home() {
   const [people, setPeople] = useState<People>(defaultPeople);
   const [loading, setLoading] = useState(true);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [role, setRole] = useState<Role>("resident");
+  const role: Role = "resident";
   const [name, setName] = useState(defaultPeople.resident[0].name);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -114,13 +114,9 @@ export default function Home() {
 
   const byRole = useMemo(() => Object.fromEntries(assignments.map(item => [item.role, item])) as Partial<Record<CoverageRole, Assignment>>, [assignments]);
 
-  function choicesFor(nextRole: Role) { return people[nextRole]; }
-
-  function openUpdate(nextRole: Role) {
-    setRole(nextRole);
+  function openUpdate() {
     setAdminPin("");
-    const choices = choicesFor(nextRole);
-    setName(byRole[nextRole]?.name ?? choices[0]?.name ?? "");
+    setName(byRole.resident?.name ?? people.resident[0]?.name ?? "");
     setMessage("");
     setPanelOpen(true);
   }
@@ -176,7 +172,7 @@ export default function Home() {
     setDraftPeople(current => ({ ...current, [itemRole]: [...current[itemRole], { name: "", phone: null }] }));
   }
 
-  const selectablePeople = choicesFor(role);
+  const selectablePeople = people.resident;
   const peCoverage = liveCoverage?.pe ?? peCoverageFor();
   const nextPeCoverage = liveCoverage?.nextPe ?? peCoverageFor(1);
 
@@ -209,7 +205,7 @@ export default function Home() {
             {itemRole === "resident" && phone && <a className="callResident" href={`tel:${phone.replace(/\D/g, "")}`} aria-label={`Call ${item?.name} at ${phone}`}><span>☎</span> Call resident <small>{phone}</small></a>}
             <div className="cardFooter">
               <span>{itemRole === "attending" && liveCoverage?.attending ? "Live from Lightning Bolt" : item ? `Updated ${new Date(item.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "Needs assignment"}</span>
-              {itemRole === "attending" ? <a href="https://lblite.lightning-bolt.com/public/5b6aa66a-9d99-41f1-a601-0abaee2d29b4?browserTz=America%2FDetroit" target="_blank" rel="noreferrer">View schedule ↗</a> : <button onClick={() => openUpdate(itemRole)}>Change</button>}
+              {itemRole === "attending" ? <a href="https://lblite.lightning-bolt.com/public/5b6aa66a-9d99-41f1-a601-0abaee2d29b4?browserTz=America%2FDetroit" target="_blank" rel="noreferrer">View schedule ↗</a> : <button onClick={openUpdate}>Change</button>}
             </div>
           </article>;
         })}
@@ -231,7 +227,7 @@ export default function Home() {
       </section>
 
       <section className="actions">
-        <button className="primary" onClick={() => openUpdate("resident")}><span>↻</span> Update who’s on call</button>
+        <button className="primary" onClick={openUpdate}><span>↻</span> Update who’s on call</button>
         <button className="textAction" onClick={() => { setAdminPin(""); setDraftPeople(people); setRosterOpen(true); }}>Manage internal rosters</button>
         <p>No account needed · Updates appear automatically</p>
       </section>
@@ -255,11 +251,8 @@ export default function Home() {
           <button className="close" onClick={() => setPanelOpen(false)} aria-label="Close">×</button>
           <div className="modalIcon">↻</div>
           <h2 id="update-title">Update on-call coverage</h2>
-          <p>Choose the role and the person taking call.</p>
-          <div className="roleTabs">
-            {(["resident", "attending"] as Role[]).map(option => <button key={option} className={role === option ? "active" : ""} onClick={() => { setRole(option); setName(choicesFor(option)[0]?.name ?? ""); setPickerOpen(false); }}>{roleLabel(option)}</button>)}
-          </div>
-          <div className="fieldLabel">Who is taking call?</div>
+          <p>Choose the resident taking call.</p>
+          <div className="fieldLabel">Which resident is taking call?</div>
           <div className={`personPicker ${pickerOpen ? "open" : ""}`}>
             <button className="pickerTrigger" type="button" aria-haspopup="listbox" aria-expanded={pickerOpen} onClick={() => setPickerOpen(current => !current)}>
               <span className="personAvatar">{name.split(" ").map(part => part[0]).slice(0,2).join("")}</span>
