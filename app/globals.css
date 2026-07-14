@@ -101,4 +101,20 @@ footer { padding:24px 20px; text-align:center; color:#8a9390; border-top:1px sol
   .actions { padding:22px 14px 47px; }.actions button { display:block; width:100%; margin:9px 0; }
   .history{padding:0 14px}.history li{grid-template-columns:9px 1fr}.history time{grid-column:2}.modal{padding:26px 22px}.pinBoxes{gap:6px}.modal .pinBoxes input{height:48px}
 }
+@media (prefers-color-scheme: dark) {
+  html { --ink:#f5f5f6; --muted:#a5a5ae; --line:#303039; --surface:#18181e; --background:#101015; }
+  .topbar{background:rgba(18,18,24,.9)}
+  .live,.cardLabel,.status,.hero p,.history p,.actions p,.edCopy p{color:#a8b2af}
+  .callCard,.edCard,.history ul{background:#1a1a20;border-color:#34343d;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  .peCard{background:linear-gradient(120deg,#1a1a20 0%,#1a1a20 70%,#29181d 100%);border-color:#34343d;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  .cardFooter{background:#15151a;border-color:#303039;color:#a5a5ae}
+  .history li{border-color:#303039}.history small,.history time{color:#a5a5ae}
+  footer{background:#15151a;color:#9b9ba4}
+  .modal{background:linear-gradient(180deg,#212128 0%,#19191f 100%);border-color:#393943;box-shadow:0 28px 90px rgba(0,0,0,.5)}
+  .modal>p,.modal label,.fieldLabel{color:#c7c7cf}
+  .modal input,.pickerTrigger{color:var(--ink);background:#17171c;border-color:#41414b}
+  .pickerMenu{background:rgba(28,28,34,.98);border-color:#41414b}.pickerMenu button{color:#e4e4e8}.pickerMenu button:hover{background:#303039}
+  .rosterGroup{background:#202026;border-color:#393943}.personRow{background:#19191f;border-color:#3a3a43}.personRow .phoneInput{border-color:#34343d;color:#b8b8c0}
+  .identityHint{background:#282830;color:#c5c5cd}.textAction{color:#b7c0bd}
+}
 @media (prefers-reduced-motion:no-preference){.modal{animation:rise .24s cubic-bezier(.2,.8,.2,1)}.callCard{animation:cardIn .42s ease-out both}.callCard:nth-child(2){animation-delay:.07s}.live span{animation:pulse 2.2s ease-in-out infinite}@keyframes rise{from{transform:translateY(16px) scale(.985);opacity:0}to{transform:none;opacity:1}}@keyframes menuIn{from{transform:translateY(-6px) scale(.985);opacity:0}to{transform:none;opacity:1}}@keyframes cardIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(34,160,107,.08)}}}
