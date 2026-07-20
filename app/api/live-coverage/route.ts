@@ -9,7 +9,7 @@ function detroitDate(monthOffset = 0) {
     const firstOfMonth = new Date(Date.UTC(Number(values.year), Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Detroit", month: "numeric" }).format(now)) - 1 + monthOffset, 1, 12));
     return new Intl.DateTimeFormat("en-US", { timeZone: "America/Detroit", year: "numeric", month: "long", day: "numeric" }).format(firstOfMonth);
   }
-  if (Number(values.hour) < 8) {
+  if (Number(values.hour) < 5) {
     return new Intl.DateTimeFormat("en-US", { timeZone: "America/Detroit", year: "numeric", month: "long", day: "numeric" }).format(new Date(now.getTime() - 24 * 60 * 60 * 1000));
   }
   return `${values.month} ${Number(values.day)}, ${values.year}`;
@@ -35,8 +35,8 @@ export async function GET() {
   const nextMonth = detroitDate(1);
   try {
     const [attendingResponse, peResponse] = await Promise.all([
-      fetch(attendingScheduleUrl, { next: { revalidate: 300 } }),
-      fetch(peScheduleUrl, { next: { revalidate: 300 } }),
+      fetch(attendingScheduleUrl, { next: { revalidate: 60 } }),
+      fetch(peScheduleUrl, { next: { revalidate: 60 } }),
     ]);
     if (!attendingResponse.ok || !peResponse.ok) throw new Error("Schedule source unavailable");
     const [attendingHtml, peHtml] = await Promise.all([attendingResponse.text(), peResponse.text()]);
@@ -45,7 +45,7 @@ export async function GET() {
       pe: peSpecialty(employeeFor(peHtml, today, "PHN PHS PE Response Team")),
       nextPe: peSpecialty(employeeFor(peHtml, nextMonth, "PHN PHS PE Response Team")),
       checkedAt: new Date().toISOString(),
-    }, { headers: { "cache-control": "public, s-maxage=300, stale-while-revalidate=600" } });
+    }, { headers: { "cache-control": "public, s-maxage=60, stale-while-revalidate=120" } });
   } catch {
     return Response.json({ attending: null, pe: null, nextPe: null, checkedAt: new Date().toISOString() });
   }
