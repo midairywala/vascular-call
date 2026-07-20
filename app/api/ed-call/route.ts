@@ -14,7 +14,6 @@ async function recordEdCoverage(status: "yes" | "no" | "unknown") {
   if (!name) return;
   const sql = db();
   try {
-    await sql`CREATE TABLE IF NOT EXISTS call_changes (id BIGSERIAL PRIMARY KEY, role TEXT NOT NULL, name TEXT NOT NULL, previous_name TEXT, changed_by TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
     const [previous] = await sql<{ name: string }[]>`SELECT name FROM call_changes WHERE role = 'ed_call' ORDER BY id DESC LIMIT 1`;
     if (previous?.name !== name) await sql`INSERT INTO call_changes (role, name, previous_name, changed_by) VALUES ('ed_call', ${name}, ${previous?.name ?? null}, 'Lightning Bolt schedule')`;
   } finally { await sql.end(); }

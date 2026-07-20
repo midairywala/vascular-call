@@ -11,10 +11,13 @@ function db() {
   return postgres(process.env.DATABASE_URL, { ssl: "require", max: 1 });
 }
 
-async function ensureTables(sql: ReturnType<typeof postgres>) {
+let schemaReady: Promise<void> | null = null;
+
+async function initializeSchema(sql: ReturnType<typeof postgres>) {
   await sql`CREATE TABLE IF NOT EXISTS call_changes (id BIGSERIAL PRIMARY KEY, role TEXT NOT NULL, name TEXT NOT NULL, previous_name TEXT, changed_by TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
   await sql`CREATE TABLE IF NOT EXISTS call_people (id BIGSERIAL PRIMARY KEY, role TEXT NOT NULL, name TEXT NOT NULL, phone TEXT, sort_order INTEGER NOT NULL, UNIQUE(role, name))`;
   await sql`ALTER TABLE call_people ADD COLUMN IF NOT EXISTS phone TEXT`;
+  await sql`CREATE INDEX IF NOT EXISTS call_changes_role_id_idx ON call_changes (role, id DESC)`;
   const [{ count }] = await sql<{ count: number }[]>`SELECT COUNT(*)::int AS count FROM call_people`;
   if (!count) for (const role of ["resident", "attending"] as const) for (const [index, name] of defaults[role].entries()) await sql`INSERT INTO call_people (role, name, sort_order) VALUES (${role}, ${name}, ${index})`;
   await sql`UPDATE call_people SET phone = '901-413-4721' WHERE role = 'resident' AND name = 'Zachary Adkins' AND phone IS NULL`;
@@ -24,6 +27,14 @@ async function ensureTables(sql: ReturnType<typeof postgres>) {
     await sql`INSERT INTO call_changes (role, name, changed_by) VALUES ('resident', ${defaults.resident[0]}, 'Call office')`;
     await sql`INSERT INTO call_changes (role, name, changed_by) VALUES ('attending', ${defaults.attending[0]}, 'Call office')`;
   }
+}
+
+function ensureTables(sql: ReturnType<typeof postgres>) {
+  schemaReady ??= initializeSchema(sql).catch(error => {
+    schemaReady = null;
+    throw error;
+  });
+  return schemaReady;
 }
 
 type PinIdentity = { name: string; pin: string };

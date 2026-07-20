@@ -83,15 +83,17 @@ export default function Home() {
 
   const load = useCallback(async (quiet = false) => {
     try {
-      const response = await fetch("/api/on-call", { cache: "no-store" });
+      const [response, edResponse, coverageResponse] = await Promise.all([
+        fetch("/api/on-call", { cache: "no-store" }),
+        fetch("/api/ed-call", { cache: "no-store" }),
+        fetch("/api/live-coverage", { cache: "no-store" }),
+      ]);
       if (!response.ok) throw new Error("Unable to load schedule");
       const data = await response.json() as { assignments: Assignment[]; changes: Change[]; people: People };
       setAssignments(data.assignments);
       setChanges(data.changes);
       if (data.people) { setPeople(data.people); setDraftPeople(data.people); }
-      const edResponse = await fetch("/api/ed-call", { cache: "no-store" });
       if (edResponse.ok) setEdCall(await edResponse.json() as EdCall);
-      const coverageResponse = await fetch("/api/live-coverage", { cache: "no-store" });
       if (coverageResponse.ok) setLiveCoverage(await coverageResponse.json() as LiveCoverage);
       const newest = data.changes[0];
       if (quiet && newest && lastSeenId && newest.id > lastSeenId) {
@@ -114,7 +116,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const timer = window.setInterval(() => void load(true), 15000);
+    const timer = window.setInterval(() => void load(true), 30000);
     return () => window.clearInterval(timer);
   }, [load]);
 

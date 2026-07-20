@@ -10,7 +10,6 @@ function db() {
 
 async function recordScheduleChange(sql: ReturnType<typeof postgres>, role: "attending" | "pe_call", name: string | null) {
   if (!name) return;
-  await sql`CREATE TABLE IF NOT EXISTS call_changes (id BIGSERIAL PRIMARY KEY, role TEXT NOT NULL, name TEXT NOT NULL, previous_name TEXT, changed_by TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
   const [previous] = await sql<{ name: string }[]>`SELECT name FROM call_changes WHERE role = ${role} ORDER BY id DESC LIMIT 1`;
   if (previous?.name === name) return;
   await sql`INSERT INTO call_changes (role, name, previous_name, changed_by) VALUES (${role}, ${name}, ${previous?.name ?? null}, 'Lightning Bolt schedule')`;
