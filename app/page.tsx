@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Role = "resident" | "attending";
-type CoverageRole = Role | "pe_call";
+type CoverageRole = Role | "pe_call" | "ed_call";
 type Assignment = { id: number; role: CoverageRole; name: string; updatedAt: string; changedBy: string };
 type Change = Assignment & { previousName: string | null };
 type Person = { name: string; phone: string | null };
@@ -28,7 +28,13 @@ function peCoverageFor(monthOffset = 0) {
   return rotation[(((monthIndex + monthOffset) % 3) + 3) % 3];
 }
 
-const roleLabel = (role: CoverageRole) => role === "resident" ? "Resident" : role === "attending" ? "Attending" : "PE Call";
+const roleLabel = (role: CoverageRole) => role === "resident" ? "Resident" : role === "attending" ? "Attending" : role === "pe_call" ? "PE Call" : "ED Call";
+
+function changeSummary(change: Change) {
+  if (change.role === "ed_call") return `${change.name} is now covering the ER`;
+  if (change.role === "pe_call") return `${change.name} became the on-call PE service`;
+  return `${change.name} became on-call ${roleLabel(change.role).toLowerCase()}`;
+}
 
 function PinInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
@@ -235,9 +241,9 @@ export default function Home() {
       <section className="history">
         <div><span className="sectionIcon">↗</span><div><h3>Recent changes</h3><p>A simple record of schedule updates</p></div></div>
         <ul>
-          {changes.filter(change => change.role !== "pe_call").slice(0, 4).map(change => <li key={change.id}>
+          {changes.slice(0, 4).map(change => <li key={change.id}>
             <span className={`dot ${change.role}`} />
-            <div><strong>{change.name}</strong> became on-call {roleLabel(change.role).toLowerCase()}<small>Changed by {change.changedBy}</small></div>
+            <div>{changeSummary(change)}<small>Changed by {change.changedBy}</small></div>
             <time>{new Date(change.updatedAt).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}</time>
           </li>)}
           {!changes.length && !loading && <li className="empty">No changes yet.</li>}

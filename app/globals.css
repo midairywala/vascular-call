@@ -55,7 +55,7 @@ main { min-height:100vh; }
 .history li:last-child { border-bottom:0; }
 .history small { display:block; color:#8a9491; margin-top:4px; }
 .history time { color:#7b8682; font-size:12px; }
-.dot { width:8px; height:8px; border-radius:50%; background:var(--red); }.dot.attending{background:#e16b76}
+.dot { width:8px; height:8px; border-radius:50%; background:var(--red); }.dot.attending{background:#e16b76}.dot.pe_call{background:#c83b49}.dot.ed_call{background:#22a06b}
 footer { padding:24px 20px; text-align:center; color:#8a9390; border-top:1px solid var(--line); background:#f2f2ee; font-size:11px; }
 .modalBackdrop { position:fixed; inset:0; background:rgba(5,22,17,.52); display:grid; place-items:center; padding:18px; z-index:10; backdrop-filter:blur(3px); }
 .modal { width:min(460px,100%); padding:31px; background:linear-gradient(180deg,#fff 0%,#fdfdfd 100%); border:1px solid rgba(255,255,255,.7); border-radius:22px; box-shadow:0 28px 90px rgba(24,24,27,.24),0 2px 10px rgba(24,24,27,.08); position:relative; }

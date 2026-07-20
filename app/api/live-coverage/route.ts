@@ -1,5 +1,20 @@
+import postgres from "postgres";
+
 const attendingScheduleUrl = "https://lblite.lightning-bolt.com/public/5b6aa66a-9d99-41f1-a601-0abaee2d29b4?browserTz=America%2FDetroit";
 const peScheduleUrl = "https://lblite.lightning-bolt.com/public/f7a9a327-d438-4a21-97c6-f818e480de95?browserTz=America%2FDetroit";
+
+function db() {
+  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not configured");
+  return postgres(process.env.DATABASE_URL, { ssl: "require", max: 1 });
+}
+
+async function recordScheduleChange(sql: ReturnType<typeof postgres>, role: "attending" | "pe_call", name: string | null) {
+  if (!name) return;
+  await sql`CREATE TABLE IF NOT EXISTS call_changes (id BIGSERIAL PRIMARY KEY, role TEXT NOT NULL, name TEXT NOT NULL, previous_name TEXT, changed_by TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+  const [previous] = await sql<{ name: string }[]>`SELECT name FROM call_changes WHERE role = ${role} ORDER BY id DESC LIMIT 1`;
+  if (previous?.name === name) return;
+  await sql`INSERT INTO call_changes (role, name, previous_name, changed_by) VALUES (${role}, ${name}, ${previous?.name ?? null}, 'Lightning Bolt schedule')`;
+}
 
 function detroitDate(monthOffset = 0) {
   const now = new Date();
@@ -40,10 +55,20 @@ export async function GET() {
     ]);
     if (!attendingResponse.ok || !peResponse.ok) throw new Error("Schedule source unavailable");
     const [attendingHtml, peHtml] = await Promise.all([attendingResponse.text(), peResponse.text()]);
+    const attending = employeeFor(attendingHtml, today, "PHN PHS Comp Vascular Care Call");
+    const pe = peSpecialty(employeeFor(peHtml, today, "PHN PHS PE Response Team"));
+    const nextPe = peSpecialty(employeeFor(peHtml, nextMonth, "PHN PHS PE Response Team"));
+    try {
+      const sql = db();
+      try {
+        await recordScheduleChange(sql, "attending", attending);
+        await recordScheduleChange(sql, "pe_call", pe);
+      } finally { await sql.end(); }
+    } catch { /* The live display remains available if change-log storage is unavailable. */ }
     return Response.json({
-      attending: employeeFor(attendingHtml, today, "PHN PHS Comp Vascular Care Call"),
-      pe: peSpecialty(employeeFor(peHtml, today, "PHN PHS PE Response Team")),
-      nextPe: peSpecialty(employeeFor(peHtml, nextMonth, "PHN PHS PE Response Team")),
+      attending,
+      pe,
+      nextPe,
       checkedAt: new Date().toISOString(),
     }, { headers: { "cache-control": "public, s-maxage=60, stale-while-revalidate=120" } });
   } catch {
