@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 
 type Role = "resident" | "attending";
 type CoverageRole = Role | "pe_call" | "ed_call";
@@ -9,7 +10,9 @@ type Change = Assignment & { previousName: string | null };
 type Person = { name: string; phone: string | null };
 type People = Record<Role, Person[]>;
 type EdCall = { status: "yes" | "no" | "unknown"; physician: string | null; date: string | null; checkedAt: string };
-type LiveCoverage = { attending: string | null; pe: string | null; nextPe: string | null; checkedAt: string };
+type LiveCoverage = { attending: string | null; nextAttending: { name: string; date: string | null } | null; pe: string | null; nextPe: string | null; checkedAt: string };
+
+const boardUrl = "https://vascular-call.vercel.app";
 
 const defaultPeople: People = {
   resident: [
@@ -30,10 +33,17 @@ function peCoverageFor(monthOffset = 0) {
 
 const roleLabel = (role: CoverageRole) => role === "resident" ? "Resident" : role === "attending" ? "Attending" : role === "pe_call" ? "PE Call" : "ED Call";
 
-function changeSummary(change: Change) {
-  if (change.role === "ed_call") return `${change.name} is now covering the ER`;
-  if (change.role === "pe_call") return `${change.name} became the on-call PE service`;
-  return `${change.name} became on-call ${roleLabel(change.role).toLowerCase()}`;
+function freshness(checkedAt: string | null | undefined) {
+  if (!checkedAt) return "Checking schedule…";
+  const seconds = Math.max(0, Math.round((Date.now() - new Date(checkedAt).getTime()) / 1000));
+  if (seconds < 60) return "Verified just now";
+  return `Verified ${Math.floor(seconds / 60)} min ago`;
+}
+
+function changeAction(change: Change) {
+  if (change.role === "ed_call") return "is now covering the ER";
+  if (change.role === "pe_call") return "is now on PE call";
+  return `is now on-call ${roleLabel(change.role).toLowerCase()}`;
 }
 
 function PinInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
@@ -80,6 +90,7 @@ export default function Home() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [edCall, setEdCall] = useState<EdCall | null>(null);
   const [liveCoverage, setLiveCoverage] = useState<LiveCoverage | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const load = useCallback(async (quiet = false) => {
     try {
@@ -180,6 +191,21 @@ export default function Home() {
     setDraftPeople(current => ({ ...current, [itemRole]: [...current[itemRole], { name: "", phone: null }] }));
   }
 
+  async function copyText(value: string, successMessage: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setMessage(successMessage);
+    } catch { setMessage("Unable to copy on this device."); }
+  }
+
+  async function shareBoard() {
+    if (navigator.share) {
+      try { await navigator.share({ title: "Vascular Call", text: "Live Vascular Surgery call coverage", url: boardUrl }); } catch { /* Sharing was dismissed. */ }
+      return;
+    }
+    await copyText(boardUrl, "Board link copied.");
+  }
+
   const selectablePeople = people.resident;
   const peCoverage = liveCoverage?.pe ?? peCoverageFor();
   const nextPeCoverage = liveCoverage?.nextPe ?? peCoverageFor(1);
@@ -210,19 +236,28 @@ export default function Home() {
             <div className="cardLabel"><span className="roleIcon">{itemRole === "resident" ? "R" : "A"}</span> ON-CALL {roleLabel(itemRole).toUpperCase()}</div>
             <h2>{loading ? "Loading…" : displayName ?? "Not assigned"}</h2>
             <p className="status"><span /> On call now</p>
-            {itemRole === "resident" && phone && <a className="callResident" href={`tel:${phone.replace(/\D/g, "")}`} aria-label={`Call ${item?.name} at ${phone}`}><span>☎</span> Call resident <small>{phone}</small></a>}
+            {itemRole === "resident" && phone && <div className="residentActions"><a className="callResident" href={`tel:${phone.replace(/\D/g, "")}`} aria-label={`Call ${item?.name} at ${phone}`}><span>☎</span> Call resident <small>{phone}</small></a><button className="copyPhone" type="button" onClick={() => void copyText(phone, `${phone} copied.`)} aria-label={`Copy ${item?.name}'s phone number`}>Copy number</button></div>}
             <div className="cardFooter">
-              <span>{itemRole === "attending" && liveCoverage?.attending ? "Live from Lightning Bolt" : item ? `Updated ${new Date(item.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "Needs assignment"}</span>
-              {itemRole === "attending" ? <a href="https://lblite.lightning-bolt.com/public/5b6aa66a-9d99-41f1-a601-0abaee2d29b4?browserTz=America%2FDetroit" target="_blank" rel="noreferrer">View schedule ↗</a> : <button onClick={openUpdate}>Change</button>}
+              <span>{itemRole === "attending" && liveCoverage?.attending ? freshness(liveCoverage.checkedAt) : item ? `Updated ${new Date(item.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "Needs assignment"}</span>
+              {itemRole === "attending" ? <a href="https://lblite.lightning-bolt.com/public/5b6aa66a-9d99-41f1-a601-0abaee2d29b4?browserTz=America%2FDetroit" target="_blank" rel="noreferrer">View schedule ↗</a> : <button onClick={openUpdate}>Update resident</button>}
             </div>
           </article>;
         })}
       </section>
 
+      <section className="nextUp" aria-label="Upcoming coverage">
+        <div className="nextUpHeading"><span>Next up</span><small>Upcoming coverage at a glance</small></div>
+        <div className="nextUpGrid">
+          <article><span className="nextIcon resident">R</span><div><small>Resident handoff</small><strong>Managed in the app</strong><p>Update when the next resident takes call.</p></div></article>
+          <article><span className="nextIcon attending">A</span><div><small>Next attending</small><strong>{liveCoverage?.nextAttending?.name ?? "Live schedule"}</strong><p>{liveCoverage?.nextAttending?.date ? `Begins ${liveCoverage.nextAttending.date}` : "Checking Lightning Bolt."}</p></div></article>
+          <article><span className="nextIcon pe">PE</span><div><small>Next PE service</small><strong>{nextPeCoverage}</strong><p>Scheduled for next month.</p></div></article>
+        </div>
+      </section>
+
       <section className="peSection">
         <article className="peCard">
           <div className="peIdentity"><span className="peIcon" aria-hidden="true"><svg viewBox="0 0 64 64"><path className="lungOutline" d="M30 22c-5-8-12-10-17-4C6 25 6 40 10 51c1 4 5 6 9 5l7-2c3-1 4-4 4-8V22Z"/><path className="lungOutline" d="M34 22c5-8 12-10 17-4 7 7 7 22 3 33-1 4-5 6-9 5l-7-2c-3-1-4-4-4-8V22Z"/><path className="airway" d="M32 8v14M32 22c-6 2-9 6-11 10m11-10c6 2 9 6 11 10M22 31l-6 2m7 3-6 4m6 2-5 5m23-16 7 2m-7 3 6 4m-6 2 5 5"/></svg></span><div><div className="cardLabel">PULMONARY EMBOLISM COVERAGE</div><h2>{peCoverage}</h2><p className="status"><span /> On call this month</p></div></div>
-          <div className="peAction"><span className="autoSync"><i /> Live schedule</span><small>Next month: {nextPeCoverage}</small></div>
+          <div className="peAction"><span className="autoSync"><i /> {freshness(liveCoverage?.checkedAt)}</span><small>Next month: {nextPeCoverage}</small></div>
         </article>
       </section>
 
@@ -230,12 +265,12 @@ export default function Home() {
         <article className={`edCard ${edCall?.status ?? "unknown"}`}>
           <div className="edBadge" aria-label="Emergency department"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1-7a5 5 0 0 0-10 0l-1 7Z"/><path d="M4 20h16M12 3v2M5 7l1.5 1.5M19 7l-1.5 1.5"/></svg></div>
           <div className="edCopy"><div className="cardLabel">SOUTHFIELD / NOVI ER COVERAGE</div><h2>{!edCall ? "Checking schedule…" : edCall.status === "yes" ? "Comprehensive Vascular Care is on call for the ER" : edCall.status === "no" ? "Vascular Associates of Michigan is on call for the ER" : "ED call unavailable"}</h2><p>{!edCall ? "The public schedule is being checked." : edCall.status === "yes" ? "Drs. Oppat, Reddy, and Maringo Group" : edCall.status === "no" ? "Drs. Iljas, Patel, and Bazzi Group" : "The public schedule could not be confirmed right now."}</p></div>
-          <div className="edMeta"><span className="autoSync"><i /> Auto-updated</span><a href="https://lblite.lightning-bolt.com/public/a9f987ad-cf59-4b9f-872d-5183f30c31b2?browserTz=America%2FDetroit" target="_blank" rel="noreferrer">View source schedule ↗</a></div>
+          <div className="edMeta"><span className="autoSync"><i /> {freshness(edCall?.checkedAt)}</span><a href="https://lblite.lightning-bolt.com/public/a9f987ad-cf59-4b9f-872d-5183f30c31b2?browserTz=America%2FDetroit" target="_blank" rel="noreferrer">View source schedule ↗</a></div>
         </article>
       </section>
 
       <section className="actions">
-        <button className="primary" onClick={openUpdate}><span>↻</span> Update who’s on call</button>
+        <button className="primary" onClick={() => setShareOpen(true)}><span>↗</span> Share this board</button>
         <button className="textAction" onClick={() => { setAdminPin(""); setDraftPeople(people); setRosterOpen(true); }}>Manage internal rosters</button>
         <p>No account needed · Updates appear automatically</p>
       </section>
@@ -243,9 +278,9 @@ export default function Home() {
       <section className="history">
         <div><span className="sectionIcon">↗</span><div><h3>Recent changes</h3><p>A simple record of schedule updates</p></div></div>
         <ul>
-          {changes.slice(0, 4).map(change => <li key={change.id}>
+          {changes.slice(0, 6).map(change => <li key={change.id}>
             <span className={`dot ${change.role}`} />
-            <div>{changeSummary(change)}<small>Changed by {change.changedBy}</small></div>
+            <div><span className="changeLine">{change.previousName && <><strong>{change.previousName}</strong><b aria-hidden="true">→</b></>}<strong>{change.name}</strong> {changeAction(change)}</span><small><span className={`sourceTag ${change.changedBy === "Lightning Bolt schedule" ? "live" : "manual"}`}>{change.changedBy === "Lightning Bolt schedule" ? "Live schedule" : "Manual update"}</span>{change.changedBy !== "Lightning Bolt schedule" && ` by ${change.changedBy}`}</small></div>
             <time>{new Date(change.updatedAt).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}</time>
           </li>)}
           {!changes.length && !loading && <li className="empty">No changes yet.</li>}
@@ -253,6 +288,17 @@ export default function Home() {
       </section>
 
       <footer>For clinical coordination only. For emergencies, use your hospital’s established paging system.</footer>
+
+      {shareOpen && <div className="modalBackdrop" onMouseDown={() => setShareOpen(false)}>
+        <section className="modal shareModal" role="dialog" aria-modal="true" aria-labelledby="share-title" onMouseDown={event => event.stopPropagation()}>
+          <button className="close" onClick={() => setShareOpen(false)} aria-label="Close">×</button>
+          <div className="modalIcon">↗</div><h2 id="share-title">Share the call board</h2>
+          <p>Anyone with this link can view current coverage. Updating coverage still requires a personal PIN.</p>
+          <div className="qrCode"><QRCodeSVG value={boardUrl} size={164} bgColor="#ffffff" fgColor="#b42332" level="M" includeMargin /></div>
+          <div className="shareLink"><span>{boardUrl.replace("https://", "")}</span><button type="button" onClick={() => void copyText(boardUrl, "Board link copied.")}>Copy link</button></div>
+          <button className="confirm" onClick={() => void shareBoard()}>Share board</button>
+        </section>
+      </div>}
 
       {panelOpen && <div className="modalBackdrop" onMouseDown={() => setPanelOpen(false)}>
         <section className="modal" role="dialog" aria-modal="true" aria-labelledby="update-title" onMouseDown={event => event.stopPropagation()}>

@@ -35,6 +35,19 @@ function employeeFor(html: string, date: string, assignment: string) {
   return slot?.match(/data-emp="([^"]+)"/)?.[1]?.replace(/\s+/g, " ").trim() ?? null;
 }
 
+function nextEmployeeFor(html: string, date: string, assignment: string, current: string | null) {
+  const slots = html.match(/<div class="Slot"[^>]*>/g) ?? [];
+  const currentIndex = slots.findIndex(item => item.includes(`data-date="${date}"`) && item.includes(`data-assign="${assignment}"`));
+  if (currentIndex < 0) return null;
+  for (const slot of slots.slice(currentIndex + 1)) {
+    if (!slot.includes(`data-assign="${assignment}"`)) continue;
+    const name = slot.match(/data-emp="([^"]+)"/)?.[1]?.replace(/\s+/g, " ").trim() ?? null;
+    const nextDate = slot.match(/data-date="([^"]+)"/)?.[1] ?? null;
+    if (name && name !== current) return { name, date: nextDate };
+  }
+  return null;
+}
+
 function peSpecialty(assignment: string | null) {
   if (!assignment) return null;
   const normalized = assignment.toLowerCase();
@@ -55,6 +68,7 @@ export async function GET() {
     if (!attendingResponse.ok || !peResponse.ok) throw new Error("Schedule source unavailable");
     const [attendingHtml, peHtml] = await Promise.all([attendingResponse.text(), peResponse.text()]);
     const attending = employeeFor(attendingHtml, today, "PHN PHS Comp Vascular Care Call");
+    const nextAttending = nextEmployeeFor(attendingHtml, today, "PHN PHS Comp Vascular Care Call", attending);
     const pe = peSpecialty(employeeFor(peHtml, today, "PHN PHS PE Response Team"));
     const nextPe = peSpecialty(employeeFor(peHtml, nextMonth, "PHN PHS PE Response Team"));
     try {
@@ -66,11 +80,12 @@ export async function GET() {
     } catch { /* The live display remains available if change-log storage is unavailable. */ }
     return Response.json({
       attending,
+      nextAttending,
       pe,
       nextPe,
       checkedAt: new Date().toISOString(),
     }, { headers: { "cache-control": "public, s-maxage=60, stale-while-revalidate=120" } });
   } catch {
-    return Response.json({ attending: null, pe: null, nextPe: null, checkedAt: new Date().toISOString() });
+    return Response.json({ attending: null, nextAttending: null, pe: null, nextPe: null, checkedAt: new Date().toISOString() });
   }
 }
