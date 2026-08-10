@@ -9,7 +9,7 @@ type Assignment = { id: number; role: CoverageRole; name: string; updatedAt: str
 type Change = Assignment & { previousName: string | null };
 type Person = { name: string; phone: string | null };
 type People = Record<Role, Person[]>;
-type EdCall = { status: "yes" | "no" | "unknown"; physician: string | null; date: string | null; checkedAt: string };
+type EdCall = { status: "yes" | "no" | "unknown"; physician: string | null; date: string | null; nextCoverage: { status: "yes" | "no"; date: string | null } | null; checkedAt: string };
 type LiveCoverage = { attending: string | null; nextAttending: { name: string; date: string | null } | null; pe: string | null; nextPe: string | null; checkedAt: string };
 
 const boardUrl = "https://vascular-call.vercel.app";
@@ -245,15 +245,6 @@ export default function Home() {
         })}
       </section>
 
-      <section className="nextUp" aria-label="Upcoming coverage">
-        <div className="nextUpHeading"><span>Next up</span><small>Upcoming coverage at a glance</small></div>
-        <div className="nextUpGrid">
-          <article><span className="nextIcon resident">R</span><div><small>Resident handoff</small><strong>Managed in the app</strong><p>Update when the next resident takes call.</p></div></article>
-          <article><span className="nextIcon attending">A</span><div><small>Next attending</small><strong>{liveCoverage?.nextAttending?.name ?? "Live schedule"}</strong><p>{liveCoverage?.nextAttending?.date ? `Begins ${liveCoverage.nextAttending.date}` : "Checking Lightning Bolt."}</p></div></article>
-          <article><span className="nextIcon pe">PE</span><div><small>Next PE service</small><strong>{nextPeCoverage}</strong><p>Scheduled for next month.</p></div></article>
-        </div>
-      </section>
-
       <section className="peSection">
         <article className="peCard">
           <div className="peIdentity"><span className="peIcon" aria-hidden="true"><svg viewBox="0 0 64 64"><path className="lungOutline" d="M30 22c-5-8-12-10-17-4C6 25 6 40 10 51c1 4 5 6 9 5l7-2c3-1 4-4 4-8V22Z"/><path className="lungOutline" d="M34 22c5-8 12-10 17-4 7 7 7 22 3 33-1 4-5 6-9 5l-7-2c-3-1-4-4-4-8V22Z"/><path className="airway" d="M32 8v14M32 22c-6 2-9 6-11 10m11-10c6 2 9 6 11 10M22 31l-6 2m7 3-6 4m6 2-5 5m23-16 7 2m-7 3 6 4m-6 2 5 5"/></svg></span><div><div className="cardLabel">PULMONARY EMBOLISM COVERAGE</div><h2>{peCoverage}</h2><p className="status"><span /> On call this month</p></div></div>
@@ -267,6 +258,15 @@ export default function Home() {
           <div className="edCopy"><div className="cardLabel">SOUTHFIELD / NOVI ER COVERAGE</div><h2>{!edCall ? "Checking schedule…" : edCall.status === "yes" ? "Comprehensive Vascular Care is on call for the ER" : edCall.status === "no" ? "Vascular Associates of Michigan is on call for the ER" : "ED call unavailable"}</h2><p>{!edCall ? "The public schedule is being checked." : edCall.status === "yes" ? "Drs. Oppat, Reddy, and Maringo Group" : edCall.status === "no" ? "Drs. Iljas, Patel, and Bazzi Group" : "The public schedule could not be confirmed right now."}</p></div>
           <div className="edMeta"><span className="autoSync"><i /> {freshness(edCall?.checkedAt)}</span><a href="https://lblite.lightning-bolt.com/public/a9f987ad-cf59-4b9f-872d-5183f30c31b2?browserTz=America%2FDetroit" target="_blank" rel="noreferrer">View source schedule ↗</a></div>
         </article>
+      </section>
+
+      <section className="nextUp" aria-label="Upcoming coverage">
+        <div className="nextUpHeading"><span>Next up</span><small>Upcoming coverage at a glance</small></div>
+        <div className="nextUpGrid">
+          <article><span className="nextIcon attending">A</span><div><small>Next attending</small><strong>{liveCoverage?.nextAttending?.name ?? "Live schedule"}</strong><p>{liveCoverage?.nextAttending?.date ? `Begins ${liveCoverage.nextAttending.date}` : "Checking Lightning Bolt."}</p></div></article>
+          <article><span className="nextIcon pe">PE</span><div><small>Next PE service</small><strong>{nextPeCoverage}</strong><p>Scheduled for next month.</p></div></article>
+          <article><span className="nextIcon er">ER</span><div><small>Next ER coverage</small><strong>{edCall?.nextCoverage?.status === "yes" ? "Comprehensive Vascular Care" : edCall?.nextCoverage?.status === "no" ? "Vascular Associates of Michigan" : "Live schedule"}</strong><p>{edCall?.nextCoverage?.date ? `Begins ${edCall.nextCoverage.date}` : "Checking Lightning Bolt."}</p></div></article>
+        </div>
       </section>
 
       <section className="actions">

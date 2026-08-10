@@ -30,6 +30,26 @@ function scheduleDate() {
   return `${values.month} ${Number(values.day)}, ${values.year}`;
 }
 
+function coverageStatus(physician: string | null): "yes" | "no" | "unknown" {
+  const surname = physician?.split(" ").at(-1)?.toLowerCase() ?? "";
+  return ourPhysicians.includes(surname) ? "yes" : otherPhysicians.includes(surname) ? "no" : "unknown";
+}
+
+function nextCoverageFor(html: string, date: string, currentStatus: "yes" | "no" | "unknown") {
+  const slots = html.match(/<div class="Slot"[^>]*>/g) ?? [];
+  const currentIndex = slots.findIndex(slot => slot.includes(`data-date="${date}"`) && slot.includes('data-assign="PHN PHS Vascular Surgery Call"'));
+  if (currentIndex < 0) return null;
+  for (const slot of slots.slice(currentIndex + 1)) {
+    if (!slot.includes('data-assign="PHN PHS Vascular Surgery Call"')) continue;
+    const physician = slot.match(/data-emp="([^"]+)"/)?.[1]?.replace(/\s+/g, " ").trim() ?? null;
+    const status = coverageStatus(physician);
+    if (status !== "unknown" && status !== currentStatus) {
+      return { status, date: slot.match(/data-date="([^"]+)"/)?.[1] ?? null };
+    }
+  }
+  return null;
+}
+
 export async function GET() {
   const date = scheduleDate();
   try {
@@ -39,11 +59,11 @@ export async function GET() {
     const slots = html.match(/<div class="Slot"[^>]*>/g) ?? [];
     const tag = slots.find(slot => slot.includes(`data-date="${date}"`) && slot.includes('data-assign="PHN PHS Vascular Surgery Call"'));
     const physician = tag?.match(/data-emp="([^"]+)"/)?.[1]?.replace(/\s+/g, " ").trim() ?? null;
-    const surname = physician?.split(" ").at(-1)?.toLowerCase() ?? "";
-    const status = ourPhysicians.includes(surname) ? "yes" : otherPhysicians.includes(surname) ? "no" : "unknown";
+    const status = coverageStatus(physician);
+    const nextCoverage = nextCoverageFor(html, date, status);
     try { await recordEdCoverage(status); } catch { /* The live display remains available if change-log storage is unavailable. */ }
-    return Response.json({ status, physician, date, checkedAt: new Date().toISOString() }, { headers: { "cache-control": "public, s-maxage=60, stale-while-revalidate=120" } });
+    return Response.json({ status, physician, date, nextCoverage, checkedAt: new Date().toISOString() }, { headers: { "cache-control": "public, s-maxage=60, stale-while-revalidate=120" } });
   } catch {
-    return Response.json({ status: "unknown", physician: null, date, checkedAt: new Date().toISOString() });
+    return Response.json({ status: "unknown", physician: null, date, nextCoverage: null, checkedAt: new Date().toISOString() });
   }
 }
