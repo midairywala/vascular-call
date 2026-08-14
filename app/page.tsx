@@ -236,7 +236,7 @@ export default function Home() {
             <div className="cardLabel"><span className="roleIcon">{itemRole === "resident" ? "R" : "A"}</span> ON-CALL {roleLabel(itemRole).toUpperCase()}</div>
             <h2>{loading ? "Loading…" : displayName ?? "Not assigned"}</h2>
             <p className="status"><span /> On call now</p>
-            {itemRole === "resident" && phone && <div className="residentActions"><a className="callResident" href={`tel:${phone.replace(/\D/g, "")}`} aria-label={`Call ${item?.name} at ${phone}`}><span>☎</span> Call resident <small>{phone}</small></a><button className="copyPhone" type="button" onClick={() => void copyText(phone, `${phone} copied.`)} aria-label={`Copy ${item?.name}'s phone number`}>Copy number</button></div>}
+            {itemRole === "resident" && phone && <div className="residentActions"><a className="callResident" href={`tel:${phone.replace(/\D/g, "")}`} aria-label={`Call ${item?.name} at ${phone}`}><span>☎</span> Call resident <small>{phone}</small></a></div>}
             <div className="cardFooter">
               <span>{itemRole === "attending" && liveCoverage?.attending ? freshness(liveCoverage.checkedAt) : item ? `Updated ${new Date(item.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "Needs assignment"}</span>
               {itemRole === "attending" ? <a href="https://lblite.lightning-bolt.com/public/5b6aa66a-9d99-41f1-a601-0abaee2d29b4?browserTz=America%2FDetroit" target="_blank" rel="noreferrer">View schedule ↗</a> : <button onClick={openUpdate}>Update resident</button>}
